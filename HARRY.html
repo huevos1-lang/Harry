@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>⚡ Hogwarts Definitivo ⚡</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    overflow-x:hidden;
+    font-family:Georgia, serif;
+    background:
+    radial-gradient(circle at top,#111827,#020617 70%);
+    color:white;
+}
+
+/* ========================= */
+/* FONDO */
+/* ========================= */
+
+.bg{
+
+    position:fixed;
+
+    width:100%;
+    height:100%;
+
+    object-fit:cover;
+
+    z-index:-3;
+
+    opacity:0.25;
+}
+
+body::before{
+
+    content:'';
+
+    position:fixed;
+
+    width:100%;
+    height:100%;
+
+    background:
+    linear-gradient(rgba(0,0,0,0.5),rgba(0,0,0,0.85));
+
+    z-index:-2;
+}
+
+/* ========================= */
+/* CANVAS */
+/* ========================= */
+
+canvas{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    z-index:-1;
+}
+
+/* ========================= */
+/* HEADER */
+/* ========================= */
+
+header{
+
+    text-align:center;
+
+    padding:30px;
+}
+
+h1{
+
+    font-size:4rem;
+
+    color:#facc15;
+
+    text-shadow:
+    0 0 10px gold,
+    0 0 30px orange,
+    0 0 60px gold;
+}
+
+.subtitle{
+
+    margin-top:10px;
+
+    font-size:1.2rem;
+
+    color:#e2e8f0;
+}
+
+/* ========================= */
+/* CONTENEDOR */
+/* ========================= */
+
+.container{
+
+    width:90%;
+
+    max-width:1300px;
+
+    margin:auto;
+
+    padding-bottom:80px;
+}
+
+/* ========================= */
+/* TARJETAS */
+/* ========================= */
+
+.card{
+
+    background:rgba(15,23,42,0.75);
+
+    backdrop-filter:blur(10px);
+
+    border-radius:20px;
+
+    padding:25px;
+
+    margin-bottom:35px;
+
+    box-shadow:0 0 25px rgba(255,255,255,0.08);
+}
+
+.section-title{
+
+    font-size:2rem;
+
+    margin-bottom:20px;
+
+    color:#f8fafc;
+}
+
+/* ========================= */
+/* CASAS */
+/* ========================= */
+
+.houses{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(250px,1fr));
+
+    gap:20px;
+}
+
+.house{
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    cursor:pointer;
+
+    transition:0.4s;
+
+    position:relative;
+
+    background:#0f172a;
+}
+
+.house:hover{
+
+    transform:scale(1.05);
+
+    box-shadow:0 0 35px white;
+}
+
+.house img{
+
+    width:100%;
+
+    height:320px;
+
+    object-fit:contain;
+
+    background:white;
+
+    padding:10px;
+}
+
+.house-name{
+
+    position:absolute;
+
+    bottom:0;
+
+    width:100%;
+
+    padding:15px;
+
+    text-align:center;
+
+    background:rgba(0,0,0,0.7);
+
+    font-size:1.5rem;
+
+    font-weight:bold;
+}
+
+/* ========================= */
+/* RESULTADOS */
+/* ========================= */
+
+.result{
+
+    margin-top:25px;
+
+    text-align:center;
+
+    font-size:1.4rem;
+
+    color:#facc15;
+}
+
+/* ========================= */
+/* QUIZ */
+/* ========================= */
+
+.quiz-question{
+
+    font-size:1.5rem;
+
+    margin-bottom:20px;
+}
+
+.answers{
+
+    display:grid;
+
+    grid-template-columns:
+    repeat(auto-fit,minmax(220px,1fr));
+
+    gap:15px;
+}
+
+.answers button{
+
+    padding:15px;
+
+    border:none;
+
+    border-radius:12px;
+
+    background:#1e293b;
+
+    color:white;
+
+    cursor:pointer;
+
+    font-size:1rem;
+
+    transition:0.3s;
+}
+
+.answers button:hover{
+
+    transform:scale(1.05);
+
+    background:#334155;
+}
+
+/* ========================= */
+/* HECHIZOS */
+/* ========================= */
+
+.spells{
+
+    display:flex;
+
+    justify-content:center;
+
+    flex-wrap:wrap;
+
+    gap:15px;
+}
+
+.spells button{
+
+    padding:15px 25px;
+
+    border:none;
+
+    border-radius:14px;
+
+    color:white;
+
+    font-size:1rem;
+
+    font-weight:bold;
+
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+.spells button:hover{
+
+    transform:scale(1.1);
+}
+
+.red{ background:#b91c1c; }
+.green{ background:#15803d; }
+.blue{ background:#2563eb; }
+.purple{ background:#7c3aed; }
+
+/* ========================= */
+/* OBJETOS FLOTANTES */
+/* ========================= */
+
+.floating{
+
+    position:absolute;
+
+    opacity:0.2;
+
+    animation:float 12s linear infinite;
+
+    z-index:0;
+}
+
+@keyframes float{
+
+    from{
+        transform:translateY(100vh) rotate(0deg);
+    }
+
+    to{
+        transform:translateY(-120vh) rotate(360deg);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ========================= -->
+<!-- FONDO -->
+<!-- ========================= -->
+
+<img class="bg"
+src="C:/Users/dancu/OneDrive/Documentos/HTML/Imagenes/hogwarts.jpg">
+
+<!-- ========================= -->
+<!-- PARTICULAS -->
+<!-- ========================= -->
+
+<canvas id="canvas"></canvas>
+
+<header>
+
+<h1>⚡ Hogwarts Definitivo ⚡</h1>
+
+<div class="subtitle">
+Explora la magia, descubre tu casa y demuestra cuánto sabes del universo Harry Potter.
+</div>
+
+</header>
+
+<div class="container">
+
+<!-- ========================= -->
+<!-- CASAS -->
+<!-- ========================= -->
+
+<div class="card">
+
+<div class="section-title">
+🎩 Casas de Hogwarts
+</div>
+
+<div class="houses">
+
+<!-- GRYFFINDOR -->
+<div class="house"
+onclick="casa('🦁 Gryffindor','red')">
+
+<img src="C:/Users/dancu/OneDrive/Documentos/HTML/Imagenes/Gryffindor.jpg">
+
+<div class="house-name">
+Gryffindor
+</div>
+
+</div>
+
+<!-- HUFFLEPUFF -->
+<div class="house"
+onclick="casa('🦡 Hufflepuff','gold')">
+
+<img src="C:/Users/dancu/OneDrive/Documentos/HTML/Imagenes/Hufflepuff.jpg">
+
+<div class="house-name">
+Hufflepuff
+</div>
+
+</div>
+
+<!-- RAVENCLAW -->
+<div class="house"
+onclick="casa('🦅 Ravenclaw','cyan')">
+
+<img src="C:/Users/dancu/OneDrive/Documentos/HTML/Imagenes/Ravenclaw.jpg">
+
+<div class="house-name">
+Ravenclaw
+</div>
+
+</div>
+
+<!-- SLYTHERIN -->
+<div class="house"
+onclick="casa('🐍 Slytherin','lime')">
+
+<img src="C:/Users/dancu/OneDrive/Documentos/HTML/Imagenes/Slytherin.jpg">
+
+<div class="house-name">
+Slytherin
+</div>
+
+</div>
+
+</div>
+
+<div class="result" id="houseResult">
+Haz clic en una casa.
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- QUIZ -->
+<!-- ========================= -->
+
+<div class="card">
+
+<div class="section-title">
+📚 Quiz Supremo de Harry Potter
+</div>
+
+<div class="quiz-question" id="question">
+Cargando pregunta...
+</div>
+
+<div class="answers" id="answers"></div>
+
+<div class="result" id="quizResult">
+⚡ Demuestra cuánto sabes del mundo mágico.
+</div>
+
+</div>
+
+<!-- ========================= -->
+<!-- HECHIZOS -->
+<!-- ========================= -->
+
+<div class="card">
+
+<div class="section-title">
+🪄 Libro de Hechizos
+</div>
+
+<div class="spells">
+
+<button class="red"
+onclick="hechizo('Expelliarmus','red')">
+
+🔴 Expelliarmus
+
+</button>
+
+<button class="green"
+onclick="hechizo('Avada Kedavra','lime')">
+
+🟢 Avada Kedavra
+
+</button>
+
+<button class="blue"
+onclick="hechizo('Stupefy','cyan')">
+
+🔵 Stupefy
+
+</button>
+
+<button class="purple"
+onclick="patronus()">
+
+🪄 Patronus Fénix
+
+</button>
+
+</div>
+
+<div class="result" id="spellResult">
+Lanza un hechizo.
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+/* ========================= */
+/* PARTICULAS */
+/* ========================= */
+
+const canvas=document.getElementById("canvas");
+
+const ctx=canvas.getContext("2d");
+
+canvas.width=innerWidth;
+canvas.height=innerHeight;
+
+let particles=[];
+
+class Particle{
+
+constructor(x,y,vx,vy,size,color){
+
+this.x=x;
+this.y=y;
+
+this.vx=vx;
+this.vy=vy;
+
+this.size=size;
+
+this.color=color;
+
+this.life=100;
+}
+
+update(){
+
+this.x+=this.vx;
+this.y+=this.vy;
+
+this.life--;
+}
+
+draw(){
+
+ctx.beginPath();
+
+ctx.fillStyle=this.color;
+
+ctx.shadowBlur=25;
+
+ctx.shadowColor=this.color;
+
+ctx.arc(this.x,this.y,this.size,0,Math.PI*2);
+
+ctx.fill();
+}
+}
+
+function explosion(color){
+
+const x=innerWidth/2;
+const y=innerHeight/2;
+
+for(let i=0;i<220;i++){
+
+const angle=Math.random()*Math.PI*2;
+
+const speed=Math.random()*8;
+
+particles.push(
+
+new Particle(
+
+x,
+y,
+
+Math.cos(angle)*speed,
+Math.sin(angle)*speed,
+
+Math.random()*5+2,
+
+color
+)
+);
+}
+}
+
+/* ========================= */
+/* CASAS */
+/* ========================= */
+
+function casa(nombre,color){
+
+explosion(color);
+
+document.getElementById("houseResult").innerHTML=
+
+`
+🎩 El Sombrero Seleccionador dice:
+
+<br><br>
+
+<b>${nombre}</b>
+`;
+}
+
+/* ========================= */
+/* QUIZ */
+/* ========================= */
+
+const preguntas=[
+
+{
+pregunta:"¿Cómo se llama el director de Hogwarts?",
+respuestas:["Albus Dumbledore","Snape","Sirius Black","Lucius Malfoy"],
+correcta:0
+},
+
+{
+pregunta:"¿Cuál es el nombre completo de Voldemort?",
+respuestas:["Tom Marvolo Riddle","Tom Gaunt","Tom Potter","Tom Snape"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué criatura es Buckbeak?",
+respuestas:["Hipogrifo","Dragón","Fénix","Dementor"],
+correcta:0
+},
+
+{
+pregunta:"¿Quién es el padrino de Harry?",
+respuestas:["Sirius Black","Hagrid","Snape","Lupin"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué hechizo desarma?",
+respuestas:["Expelliarmus","Lumos","Stupefy","Sectumsempra"],
+correcta:0
+},
+
+{
+pregunta:"¿Cómo se llama el banco mágico?",
+respuestas:["Gringotts","Azkaban","Honeydukes","Durmstrang"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué animal es Hedwig?",
+respuestas:["Lechuza","Águila","Cuervo","Halcón"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué posición juega Harry?",
+respuestas:["Buscador","Golpeador","Guardián","Cazador"],
+correcta:0
+},
+
+{
+pregunta:"¿Quién mató a Dumbledore?",
+respuestas:["Snape","Bellatrix","Draco","Voldemort"],
+correcta:0
+},
+
+{
+pregunta:"¿Qué destruye Horrocruxes?",
+respuestas:["Colmillo de basilisco","Nimbus","Felix Felicis","Escoba"],
+correcta:0
+}
+
+];
+
+let preguntaActual=0;
+let puntos=0;
+
+function cargarPregunta(){
+
+const q=preguntas[preguntaActual];
+
+document.getElementById("question").innerHTML=q.pregunta;
+
+let botones="";
+
+q.respuestas.forEach((r,index)=>{
+
+botones +=
+
+`
+<button onclick="responder(${index})">
+
+${r}
+
+</button>
+`;
+});
+
+document.getElementById("answers").innerHTML=botones;
+}
+
+function responder(index){
+
+const q=preguntas[preguntaActual];
+
+if(index===q.correcta){
+
+puntos++;
+
+explosion("gold");
+
+document.getElementById("quizResult").innerHTML=
+
+`
+✨ ¡Correcto!
+
+<br><br>
+
+⚡ Puntos:
+${puntos}
+`;
+
+}else{
+
+explosion("red");
+
+document.getElementById("quizResult").innerHTML=
+
+`
+❌ Incorrecto
+
+<br><br>
+
+✔ Correcta:
+<b>${q.respuestas[q.correcta]}</b>
+`;
+}
+
+preguntaActual++;
+
+if(preguntaActual<preguntas.length){
+
+setTimeout(cargarPregunta,1800);
+
+}else{
+
+setTimeout(finalQuiz,2000);
+}
+}
+
+function finalQuiz(){
+
+let mensaje="";
+
+if(puntos<=3){
+
+mensaje="🧙 Debes estudiar más magia.";
+
+}else if(puntos<=7){
+
+mensaje="✨ Buen conocimiento mágico.";
+
+}else{
+
+mensaje="⚡ ¡Eres un maestro de Hogwarts!";
+}
+
+explosion("cyan");
+
+document.getElementById("question").innerHTML=
+"🎓 Quiz Finalizado";
+
+document.getElementById("answers").innerHTML="";
+
+document.getElementById("quizResult").innerHTML=
+
+`
+${mensaje}
+
+<br><br>
+
+🏆 Puntaje:
+<b>${puntos}/${preguntas.length}</b>
+`;
+}
+
+cargarPregunta();
+
+/* ========================= */
+/* HECHIZOS */
+/* ========================= */
+
+function hechizo(nombre,color){
+
+explosion(color);
+
+document.getElementById("spellResult").innerHTML=
+
+`
+✨ Has lanzado:
+
+<br><br>
+
+<b>${nombre}</b>
+`;
+}
+
+function patronus(){
+
+const centerX=innerWidth/2;
+const centerY=innerHeight/2;
+
+for(let i=0;i<700;i++){
+
+const angle=Math.random()*Math.PI*2;
+
+const radius=Math.random()*250;
+
+particles.push(
+
+new Particle(
+
+centerX+Math.cos(angle)*radius,
+
+centerY+Math.sin(angle)*radius*0.5,
+
+(Math.random()-0.5)*4,
+
+(Math.random()-0.5)*4,
+
+Math.random()*4+2,
+
+"#7dd3fc"
+)
+);
+}
+
+document.getElementById("spellResult").innerHTML=
+
+`
+🪄 ¡EXPECTO PATRONUM!
+
+<br><br>
+
+🔥 Fénix Protector Invocado 🔥
+`;
+}
+
+/* ========================= */
+/* ANIMACION */
+/* ========================= */
+
+function animate(){
+
+ctx.fillStyle="rgba(2,6,23,0.15)";
+
+ctx.fillRect(0,0,canvas.width,canvas.height);
+
+for(let i=0;i<particles.length;i++){
+
+particles[i].update();
+
+particles[i].draw();
+
+if(particles[i].life<=0){
+
+particles.splice(i,1);
+
+i--;
+}
+}
+
+requestAnimationFrame(animate);
+}
+
+animate();
+
+</script>
+
+</body>
+</html>
